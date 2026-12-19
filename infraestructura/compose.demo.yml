@@ -1,0 +1,55 @@
+name: agromar-demo
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: agromar
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?}
+    volumes:
+      - mongo:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand({ping:1}).ok === 1 ? 0 : 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks: [datos]
+  api:
+    image: agromar-api:${AGROMAR_VERSION:?}
+    build: ${AGROMAR_RUTA:?}/backend
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Mongo__Conexion: mongodb://agromar:${MONGO_PASSWORD:?}@mongo:27017/?authSource=admin
+      Mongo__BaseDatos: agromar_demo
+      Agromar__Demostracion: "true"
+      Agromar__RutaClaves: /app/claves
+      AGROMAR_ADMIN_EMAIL: rrhh@agromar.example
+      AGROMAR_ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+      AGROMAR_DEMO_PASSWORD: ${EMPLEADO_PASSWORD:?}
+    volumes:
+      - claves:/app/claves
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks: [datos, web]
+  frontend:
+    image: agromar-web:${AGROMAR_VERSION:?}
+    build: ${AGROMAR_RUTA:?}/frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4310:80"
+    depends_on: [api]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/api/salud"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+    networks: [web]
+networks:
+  datos:
+    internal: true
+  web:
+volumes:
+  mongo:
+  claves:

@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+**/claves/
+**/node_modules/
+**/.angular/
+**/dist/
+.vs/
+.env
+*.user
+*.local.json

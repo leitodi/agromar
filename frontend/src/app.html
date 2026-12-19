@@ -1,0 +1,98 @@
+<header class="barra">
+  <a class="marca" href="./"><span class="marca-icono">a</span><span>agromar<small>GESTIÓN DE VACACIONES</small></span></a>
+  @if (panel(); as p) {
+    <div class="cuenta"><span>{{ p.identidad.correo }}</span><button class="secundario" (click)="salir()">Cerrar sesión</button></div>
+  }
+</header>
+@if (cargando()) { <main class="entrada"><p>Cargando portal…</p></main> }
+@else if (!panel()) {
+  <main class="entrada">
+    <section class="bienvenida"><div class="hoja">AGROMAR · EQUIPO</div><h1>Tu tiempo también<br>es importante.</h1><p>Consulta tus días disponibles, solicita vacaciones y organiza tu descanso.</p></section>
+    <section class="tarjeta acceso"><h2>Accede a tu cuenta</h2><p>Utiliza tu correo corporativo.</p>
+      <form (ngSubmit)="ingresar()">
+        <label>Correo electrónico<input type="email" name="correo" [(ngModel)]="correo" autocomplete="username" required placeholder="nombre@empresa.es"></label>
+        <label>Contraseña<input type="password" name="clave" [(ngModel)]="clave" autocomplete="current-password" required></label>
+        @if(error()){<p class="error" role="alert">{{error()}}</p>} @if(aviso()){<p class="aviso">{{aviso()}}</p>}
+        <button class="primario ancho" [disabled]="ocupada()">Iniciar sesión</button>
+      </form>
+      @if(demostracion()){
+        <div class="demo">
+          <p>Acceso de demostración</p>
+          <div class="acciones">
+            <button type="button" class="secundario" [disabled]="ocupada()" (click)="ingresarDemo('RRHH')">Entrar como RRHH</button>
+            <button type="button" class="secundario" [disabled]="ocupada()" (click)="ingresarDemo('Empleado')">Entrar como empleado</button>
+          </div>
+        </div>
+      }
+      <p class="suave">Si necesitas acceso, contacta con Recursos Humanos.</p>
+    </section>
+  </main>
+} @else if(panel(); as p) {
+  <div class="estructura">
+    <aside>
+      <div class="grupo">{{admin()?'RECURSOS HUMANOS':'MI CUENTA'}}</div>
+      @if(admin()){
+        <button [class.activo]="vista()==='inicio'" (click)="ver('inicio')">Resumen</button>
+        <button [class.activo]="vista()==='solicitudes'" (click)="ver('solicitudes')">Solicitudes <span class="numero">{{pendientes().length}}</span></button>
+        <button [class.activo]="vista()==='empleados'" (click)="ver('empleados')">Empleados</button>
+        <button [class.activo]="vista()==='reglas'" (click)="ver('reglas')">Sucursales y reglas</button>
+        <button [class.activo]="vista()==='festivos'" (click)="ver('festivos')">Festivos</button>
+        <button [class.activo]="vista()==='auditoria'" (click)="ver('auditoria')">Auditoría</button>
+      } @else {<button [class.activo]="vista()==='mi-vista'" (click)="ver('mi-vista')">Mis vacaciones</button>}
+      <button [class.activo]="vista()==='almanaque'" (click)="ver('almanaque')">Almanaque</button>
+      <button [class.activo]="vista()==='clave'" (click)="ver('clave')">Mi contraseña</button>
+    </aside>
+    <main class="contenido">
+      <div class="cabecera"><div><p class="grupo">VACACIONES · AGROMAR</p><h1>{{ {'inicio':'Resumen de vacaciones','mi-vista':'Mis vacaciones','almanaque':'Almanaque','solicitudes':'Solicitudes','empleados':'Empleados','reglas':'Sucursales y reglas','festivos':'Calendario laboral','auditoria':'Auditoría','clave':'Mi contraseña'}[vista()] }}</h1></div>
+        @if(vista()!=='clave'){<label class="anio">Año <input type="number" min="2000" max="2100" [ngModel]="anio()" (ngModelChange)="cambiarAnio($event)"></label>}
+      </div>
+      @if(error()){<p class="error" role="alert">{{error()}}</p>} @if(aviso()){<p class="aviso" role="status">{{aviso()}}</p>}
+      @if(vista()==='inicio'){
+        <div class="estadisticas"><article><span>Empleados</span><strong>{{p.empleados.length}}</strong></article><article><span>Solicitudes pendientes</span><strong>{{pendientes().length}}</strong></article><article><span>Sucursales</span><strong>{{p.sucursales.length}}</strong></article></div>
+        <section class="tarjeta"><div class="fila"><div><h2>Portal de empleados</h2><p>Comparte el enlace para que cada empleado pueda solicitar sus días desde el móvil.</p></div><a class="primario" [href]="compartir()" target="_blank" rel="noopener">Enviar enlace por WhatsApp</a></div></section>
+        @for(s of p.sucursales;track s.id){<h2>Sucursal {{s.nombre}}</h2><div class="rejilla">@for(e of p.empleados;track e.id){@if(e.idSucursal===s.id){<article class="tarjeta empleado"><div class="fila"><span class="avatar" [style.background]="color(e.id)">{{iniciales(e.nombre+' '+e.apellido)}}</span><div class="crece"><strong>{{e.nombre}} {{e.apellido}}</strong><small>{{e.departamento}}</small></div><div class="saldo">{{e.saldo.disponibles}}<small>libres de {{e.saldo.asignados}}</small></div></div><progress [value]="e.saldo.disfrutados+e.saldo.aprobadosFuturos+e.saldo.pendientes" [max]="e.saldo.asignados||1"></progress><small>{{e.saldo.disfrutados}} disfrutados · {{e.saldo.pendientes}} pendientes</small></article>}}</div>}
+      }
+      @if(vista()==='mi-vista' && propio();as e){
+        <section class="tarjeta"><div class="fila"><span class="avatar" [style.background]="color(e.id)">{{iniciales(e.nombre+' '+e.apellido)}}</span><div class="crece"><h2>{{e.nombre}} {{e.apellido}}</h2><p>{{e.departamento}} · {{nombreSede(e.idSucursal)}}</p></div><div class="saldo grande">{{e.saldo.disponibles}}<small>días disponibles</small></div></div>
+          <progress [value]="e.saldo.disfrutados+e.saldo.aprobadosFuturos+e.saldo.pendientes" [max]="e.saldo.asignados||1"></progress><p>{{e.saldo.asignados}} asignados · {{e.saldo.disfrutados}} disfrutados · {{e.saldo.aprobadosFuturos}} aprobados futuros · {{e.saldo.pendientes}} pendientes</p></section>
+        <section class="tarjeta"><h2>Pedir vacaciones</h2>
+          <form (ngSubmit)="comprobar()">
+            <div class="campos"><label>Desde<input type="date" name="desde" [min]="p.hoy" [(ngModel)]="fechas.desde" (ngModelChange)="previa.set(null)" required></label><label>Hasta<input type="date" name="hasta" [min]="fechas.desde||p.hoy" [(ngModel)]="fechas.hasta" (ngModelChange)="previa.set(null)" required></label></div>
+            <label>Nota (opcional)<textarea name="nota" [(ngModel)]="fechas.nota" maxlength="300"></textarea></label>
+            @if(previa();as v){<p class="aviso">{{v.diasHabiles.length}} días hábiles. @for(s of v.disponiblesDespues|keyvalue;track s.key){ Saldo {{s.key}}: {{s.value}} días. }</p><button type="button" class="primario" (click)="solicitar()" [disabled]="ocupada()">Confirmar solicitud</button>}
+            @else {<button class="primario" [disabled]="ocupada()">Comprobar disponibilidad</button>}
+          </form>
+        </section>
+        <h2>Mis solicitudes</h2>
+        @for(s of personales();track s.id){<section class="tarjeta fila"><div class="crece"><strong>{{s.desde|date:'dd/MM/yyyy':'UTC'}} – {{s.hasta|date:'dd/MM/yyyy':'UTC'}}</strong><p>{{s.diasHabiles.length}} días hábiles · <span class="estado" [attr.data-estado]="s.estado">{{s.estado}}</span></p>@if(s.motivo){<p>{{s.motivo}}</p>}@if(s.estado==='Aprobada'){<div class="acciones"><a class="secundario" [href]="google(s)" target="_blank" rel="noopener">Google Calendar</a><a class="secundario" [href]="'/api/solicitudes/'+s.id+'/calendario.ics'">Descargar .ics</a></div>}</div>@if(s.estado==='Pendiente'){<button class="secundario" (click)="decidir(s,'Anulada')">Anular</button>}</section>}@empty{<p class="vacio">Aún no tienes solicitudes.</p>}
+      }
+      @if(vista()==='almanaque'){
+        <section class="tarjeta"><div class="fila mes"><button class="secundario" (click)="cambiarMes(-1)" aria-label="Mes anterior">‹</button><h2>{{tituloMes()}}</h2><button class="secundario" (click)="cambiarMes(1)" aria-label="Mes siguiente">›</button></div>
+          <div class="filtros"><button [class.elegido]="!filtro()" (click)="filtro.set('')">Todas</button>@for(s of p.sucursales;track s.id){<button [class.elegido]="filtro()===s.id" (click)="filtro.set(s.id)">{{s.nombre}}</button>}</div>
+          <div class="calendario">@for(d of ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];track d){<div class="dia-semana">{{d}}</div>}
+            @for(d of dias();track d.f){<div class="celda" [class.fuera]="d.fuera" [class.finde]="d.fin" [class.festivo]="d.festivos.length"><span>{{d.n}}</span>@for(f of d.festivos;track f.id){<small class="festivo-texto" [title]="f.nombre">{{f.nombre}}</small>}@for(s of d.solicitudes;track s.id){<div class="evento" [style.background]="color(s.idEmpleado)" [title]="s.nombreEmpleado+' · '+nombreSede(s.idSucursal)">{{iniciales(s.nombreEmpleado)}} <span>{{s.nombreEmpleado}}</span></div>}</div>}
+          </div><p class="suave">Los festivos y fines de semana se muestran en el almanaque. Solo los días hábiles descuentan saldo.</p>
+        </section><h2>Vacaciones aprobadas este mes</h2>@for(s of delMes();track s.id){<article class="tarjeta fila"><span class="avatar" [style.background]="color(s.idEmpleado)">{{iniciales(s.nombreEmpleado)}}</span><div class="crece"><strong>{{s.nombreEmpleado}}</strong><p>{{s.desde|date:'dd/MM/yyyy':'UTC'}} – {{s.hasta|date:'dd/MM/yyyy':'UTC'}} · {{nombreSede(s.idSucursal)}}</p></div><strong>{{s.diasHabiles.length}} d</strong></article>}@empty{<p class="vacio">No hay vacaciones aprobadas este mes.</p>}
+      }
+      @if(admin() && vista()==='solicitudes'){
+        @for(s of p.solicitudes;track s.id){<article class="tarjeta"><div class="fila"><div class="crece"><h2>{{s.nombreEmpleado}}</h2><p>{{nombreSede(s.idSucursal)}} · {{s.desde|date:'dd/MM/yyyy':'UTC'}} – {{s.hasta|date:'dd/MM/yyyy':'UTC'}} · {{s.diasHabiles.length}} días hábiles</p></div><span class="estado" [attr.data-estado]="s.estado">{{s.estado}}</span></div>@if(s.nota){<p>{{s.nota}}</p>}@if(s.decididaPor){<p class="suave">Resuelta por {{s.decididaPor}} · {{fechaHora(s.decididaUtc)}} {{s.motivo}}</p>}@if(s.estado==='Pendiente'){<div class="acciones"><button class="primario" (click)="decidir(s,'Aprobada')">Aprobar</button><button class="secundario" (click)="seleccion.set(s.id);motivo=''">Rechazar</button></div>@if(seleccion()===s.id){<label>Motivo<input [(ngModel)]="motivo"></label><button class="peligro" (click)="decidir(s,'Rechazada')">Confirmar rechazo</button>}}@if(s.estado==='Aprobada'&&s.desde>=p.hoy){<button class="secundario" (click)="decidir(s,'Anulada')">Anular aprobación</button>}</article>}@empty{<p class="vacio">No hay solicitudes en este año.</p>}
+      }
+      @if(admin() && vista()==='empleados'){
+        <section class="tarjeta"><div class="fila"><h2 class="crece">Plantilla</h2><button class="primario" (click)="nuevoEmpleado()">Nuevo empleado</button></div>
+          <div class="tabla"><table><thead><tr><th>Empleado</th><th>Sucursal</th><th>Asignados</th><th>Libres</th><th></th></tr></thead><tbody>@for(e of p.empleados;track e.id){<tr><td><strong>{{e.nombre}} {{e.apellido}}</strong><small>{{e.correo}} {{e.activo?'':'· Inactivo'}}</small></td><td>{{nombreSede(e.idSucursal)}}</td><td>{{e.saldo.asignados}}</td><td>{{e.saldo.disponibles}}</td><td><button class="secundario" (click)="editarEmpleado(e);asignacion={id:e.id,dias:e.saldo.asignados}">Editar</button></td></tr>}</tbody></table></div>
+        </section>
+        <section class="tarjeta"><h2>{{empleado.id?'Editar empleado':'Alta de empleado'}}</h2><form (ngSubmit)="guardarEmpleado()"><div class="campos"><label>Nombre<input name="nombre" [(ngModel)]="empleado.nombre" required></label><label>Apellido<input name="apellido" [(ngModel)]="empleado.apellido" required></label><label>DNI / documento<input name="documento" [(ngModel)]="empleado.documento" required></label><label>Correo corporativo<input type="email" name="correo" [(ngModel)]="empleado.correo" required></label><label>Sucursal<select name="sucursal" [(ngModel)]="empleado.idSucursal" required><option value="">Selecciona</option>@for(s of p.sucursales;track s.id){<option [value]="s.id">{{s.nombre}}</option>}</select></label><label>Departamento<input name="departamento" [(ngModel)]="empleado.departamento"></label><label>{{empleado.id?'Nueva contraseña (opcional)':'Contraseña inicial'}}<input type="password" name="clave" [(ngModel)]="empleado.clave" minlength="12" [required]="!empleado.id" autocomplete="new-password"></label><label class="check"><input type="checkbox" name="activo" [(ngModel)]="empleado.activo"> Cuenta activa</label></div><button class="primario" [disabled]="ocupada()">Guardar empleado</button></form></section>
+        <section class="tarjeta"><h2>Asignar días de {{anio()}}</h2><form (ngSubmit)="guardar('/api/rrhh/empleados/'+asignacion.id+'/saldo',{anio:anio(),dias:asignacion.dias},'put')"><div class="campos"><label>Empleado<select name="empleado" [(ngModel)]="asignacion.id" required><option value="">Selecciona</option>@for(e of p.empleados;track e.id){<option [value]="e.id">{{e.nombre}} {{e.apellido}}</option>}</select></label><label>Días asignados<input type="number" name="dias" min="0" [(ngModel)]="asignacion.dias" required></label></div><button class="primario" [disabled]="ocupada()">Guardar asignación</button></form></section>
+      }
+      @if(admin() && vista()==='reglas'){
+        <section class="tarjeta"><h2>Sucursales</h2>@for(s of p.sucursales;track s.id){<div class="fila renglon"><div class="crece"><strong>{{s.nombre}}</strong><p>{{s.municipio}} · máximo {{s.maximoAusentes}} ausentes</p></div><button class="secundario" (click)="editarSede(s)">Editar</button></div>}<form (ngSubmit)="guardarSede()"><div class="campos"><label>Nombre<input name="nombre" [(ngModel)]="sucursal.nombre" required></label><label>Municipio<input name="municipio" [(ngModel)]="sucursal.municipio" required></label><label>Máximo simultáneo<input type="number" name="maximo" min="1" [(ngModel)]="sucursal.maximoAusentes" required></label></div><div class="acciones"><button class="primario">Guardar sucursal</button><button type="button" class="secundario" (click)="sucursal={id:'',nombre:'',municipio:'',maximoAusentes:1}">Nueva</button></div></form></section>
+        <section class="tarjeta"><h2>Empleados que no pueden coincidir</h2>@for(r of p.reglas;track r.id){<div class="fila renglon"><span class="crece">{{nombre(r.empleadoA)}} · {{nombre(r.empleadoB)}}</span><button class="secundario" (click)="guardar('/api/rrhh/reglas/'+r.id,null,'delete')">Eliminar</button></div>}<form (ngSubmit)="guardar('/api/rrhh/reglas',regla)"><div class="campos"><label>Empleado A<select name="a" [(ngModel)]="regla.empleadoA" required><option value="">Selecciona</option>@for(e of p.empleados;track e.id){<option [value]="e.id">{{e.nombre}} {{e.apellido}}</option>}</select></label><label>Empleado B<select name="b" [(ngModel)]="regla.empleadoB" required><option value="">Selecciona</option>@for(e of p.empleados;track e.id){<option [value]="e.id">{{e.nombre}} {{e.apellido}}</option>}</select></label></div><button class="primario">Crear regla</button></form></section>
+      }
+      @if(admin() && vista()==='festivos'){
+        <section class="tarjeta"><div class="fila"><h2 class="crece">Festivos {{anio()}}</h2><span class="estado">{{p.calendarios.includes(anio())?'Validado':'Pendiente de validar'}}</span></div>@for(f of p.festivos;track f.id){<div class="fila renglon"><span class="crece">{{f.fecha|date:'dd/MM/yyyy':'UTC'}} · {{f.nombre}} <small>{{f.municipio||'General'}}</small></span><button class="secundario" (click)="guardar('/api/rrhh/festivos/'+f.id,null,'delete')">Eliminar</button></div>}<form (ngSubmit)="guardar('/api/rrhh/festivos',{...festivo,municipio:festivo.municipio||null})"><div class="campos"><label>Fecha<input type="date" name="fecha" [(ngModel)]="festivo.fecha" required></label><label>Festivo<input name="nombre" [(ngModel)]="festivo.nombre" required></label><label>Municipio<select name="municipio" [(ngModel)]="festivo.municipio"><option value="">General</option>@for(s of p.sucursales;track s.id){<option [value]="s.municipio">{{s.municipio}}</option>}</select></label></div><button class="primario">Agregar festivo</button></form><hr><button class="secundario" (click)="guardar('/api/rrhh/calendarios/'+anio()+'/validar',{})">Validar calendario anual</button></section>
+      }
+      @if(admin() && vista()==='auditoria'){<section class="tarjeta tabla"><table><thead><tr><th>Fecha (España)</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr></thead><tbody>@for(a of p.auditoria;track a.id){<tr><td>{{fechaHora(a.fechaUtc)}}</td><td>{{a.actor}}</td><td>{{a.accion}}</td><td>{{a.detalle}}</td></tr>}@empty{<tr><td colspan="4">Sin movimientos registrados.</td></tr>}</tbody></table></section>}
+      @if(vista()==='clave'){<section class="tarjeta"><h2>Cambiar contraseña</h2><form (ngSubmit)="cambiarClave()"><label>Contraseña actual<input type="password" name="actual" [(ngModel)]="cambio.actual" required autocomplete="current-password"></label><label>Nueva contraseña<input type="password" name="nueva" [(ngModel)]="cambio.nueva" required minlength="12" autocomplete="new-password"></label><button class="primario">Actualizar contraseña</button></form></section>}
+    </main>
+  </div>
+}

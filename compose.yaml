@@ -1,0 +1,9 @@
+services:
+  mongo:
+    image: mongo:8
+    ports:
+      - "127.0.0.1:27028:27017"
+    volumes:
+      - agromar-mongo:/data/db
+volumes:
+  agromar-mongo:

@@ -1,0 +1,17 @@
+[Unit]
+Description=Publicar Agromar a partir de GitHub Actions
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/agromar/bin/consultar.sh
+TimeoutStartSec=30min
+Environment=DOCKER_CONFIG=/opt/agromar/privado/docker
+Environment=GIT_CONFIG_GLOBAL=/dev/null
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/opt/agromar

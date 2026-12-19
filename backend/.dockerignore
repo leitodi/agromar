@@ -1,0 +1,5 @@
+**/bin
+**/obj
+**/claves
+**/*.local.json
+**/.env

@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Agromar.Api/Agromar.Api.csproj" />
+  <Project Path="Agromar.Aplicacion/Agromar.Aplicacion.csproj" />
+  <Project Path="Agromar.Dominio/Agromar.Dominio.csproj" />
+  <Project Path="Agromar.Infraestructura/Agromar.Infraestructura.csproj" />
+</Solution>

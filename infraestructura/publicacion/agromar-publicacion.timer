@@ -1,0 +1,10 @@
+[Unit]
+Description=Comprobar nuevos commits verificados de Agromar
+
+[Timer]
+OnBootSec=45s
+OnUnitActiveSec=3min
+Unit=agromar-publicacion.service
+
+[Install]
+WantedBy=timers.target

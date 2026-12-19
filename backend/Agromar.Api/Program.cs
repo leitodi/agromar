@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Net;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Agromar.Aplicacion;
@@ -8,6 +9,7 @@ using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using MongoDB.Driver;
 
@@ -24,6 +26,17 @@ builder.Services.AddDataProtection().SetApplicationName("Agromar")
     .PersistKeysToFileSystem(new DirectoryInfo(builder.Configuration["Agromar:RutaClaves"] ?? "claves"));
 builder.Services.AddSingleton<ICuentasSeguras, CuentasSeguras>();
 builder.Services.AddSingleton<Gestion>();
+var proxyConfiable = builder.Configuration["Agromar:ProxyConfiable"];
+if (!string.IsNullOrWhiteSpace(proxyConfiable))
+{
+    var direccionProxy = IPAddress.Parse(proxyConfiable);
+    builder.Services.Configure<ForwardedHeadersOptions>(o =>
+    {
+        o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+        o.ForwardLimit = 1;
+        o.KnownProxies.Add(direccionProxy);
+    });
+}
 builder.Services.AddHttpClient();
 builder.Services.AddSingleton<ChatbotWhatsApp>();
 builder.Services.AddAntiforgery(o =>
@@ -56,6 +69,7 @@ builder.Services.AddRateLimiter(o =>
 });
 
 var app = builder.Build();
+if (!string.IsNullOrWhiteSpace(proxyConfiable)) app.UseForwardedHeaders();
 var demostracion = builder.Configuration.GetValue<bool>("Agromar:Demostracion");
 var accesoRapido = demostracion && app.Environment.IsDevelopment();
 var correoAdmin = builder.Configuration["AGROMAR_ADMIN_EMAIL"] ?? (accesoRapido ? "rrhh@agromar.example" : null);

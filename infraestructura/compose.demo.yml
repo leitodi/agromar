@@ -24,6 +24,7 @@ services:
       Mongo__BaseDatos: agromar_demo
       Agromar__Demostracion: "true"
       Agromar__RutaClaves: /app/claves
+      Agromar__ProxyConfiable: 172.30.211.14
       AGROMAR_ADMIN_EMAIL: rrhh@agromar.example
       AGROMAR_ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
       AGROMAR_DEMO_PASSWORD: ${EMPLEADO_PASSWORD:?}
@@ -41,15 +42,20 @@ services:
       - "127.0.0.1:4310:80"
     depends_on: [api]
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/api/salud"]
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ && wget -q -O /dev/null --header 'X-Forwarded-Proto: https' http://127.0.0.1/api/sesion/csrf"]
       interval: 5s
       timeout: 5s
       retries: 24
-    networks: [web]
+    networks:
+      web:
+        ipv4_address: 172.30.211.14
 networks:
   datos:
     internal: true
   web:
+    ipam:
+      config:
+        - subnet: 172.30.211.0/28
 volumes:
   mongo:
   claves:

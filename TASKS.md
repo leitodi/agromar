@@ -13,3 +13,4 @@
 - [ ] Publicar portal HTTPS y configurar MongoDB, copias de seguridad, claves y acceso de RRHH.
 - [x] Accesos rápidos de demostración en localhost, únicamente con backend de desarrollo.
 - [x] Dockerfiles, Compose aislado y GitHub Actions para la demo testing.
+- [x] Configuración del proxy de confianza para las cookies HTTPS y comprobación de sesión al iniciar.

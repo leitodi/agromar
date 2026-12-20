@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { moverFecha, periodo } from './src/almanaque.ts';
+import { moverFecha, periodo, tonosPorPersona } from './src/almanaque.ts';
 
 test('La semana de Año Nuevo va de lunes a domingo', () => {
   const semana = periodo('2027-01-01', 'semana');
@@ -24,4 +24,18 @@ test('El mes completa las semanas sin incluir días adyacentes en el resumen', (
 test('Pasar de enero a febrero conserva un día válido incluso en años bisiestos', () => {
   assert.equal(moverFecha('2027-01-31', 'mes', 1), '2027-02-28');
   assert.equal(moverFecha('2028-01-31', 'mes', 1), '2028-02-29');
+});
+
+test('Se asigna un color por persona independientemente del orden de las vacaciones', () => {
+  const datos = ['ana', 'pablo', 'ana', 'clara', 'luis', 'marta', 'elena'].map(idEmpleado => ({ idEmpleado }));
+  const tonos = tonosPorPersona(datos);
+  assert.equal(tonos.size, 6);
+  assert.equal(new Set(tonos.values()).size, 6);
+  assert.deepEqual(tonosPorPersona(datos.reverse()), tonos);
+  assert.ok(tonos.get('ana') >= 325 && tonos.get('ana') <= 350);
+});
+
+test('Dos identificadores con el mismo tono de partida se distinguen en el almanaque', () => {
+  const tonos = tonosPorPersona([{ idEmpleado: 'empleado-40' }, { idEmpleado: 'empleado-107' }]);
+  assert.notEqual(tonos.get('empleado-40'), tonos.get('empleado-107'));
 });

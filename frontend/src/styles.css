@@ -2,7 +2,7 @@
 *{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button,a{touch-action:manipulation}button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}a{color:inherit;text-decoration:none}h1,h2,p{margin:0}h1{font-family:Georgia,serif;font-size:clamp(2rem,4vw,3.1rem);font-weight:400;letter-spacing:-.055em;color:#263c30}h2{font-size:1.15rem;font-weight:600;margin:0 0 10px}p{line-height:1.6;color:#657168}small{display:block;color:var(--suave);font-size:.8rem;margin-top:4px}hr{border:0;border-top:1px solid var(--borde);margin:22px 0}.barra{height:78px;display:flex;align-items:center;justify-content:space-between;padding:0 4vw;background:var(--blanco);border-bottom:1px solid var(--borde)}.marca{display:flex;align-items:center;gap:12px;font-size:1.65rem;font-weight:750;letter-spacing:-1px;color:var(--verde)}.marca small{font-size:.6rem;letter-spacing:1.6px;color:#7b8a7c;margin-top:0}.marca-icono{display:grid;place-items:center;background:var(--verde);color:white;width:44px;height:44px;border-radius:12px;font-family:Georgia,serif;font-size:38px;font-style:italic}.cuenta{display:flex;gap:12px;align-items:center;font-size:.85rem}.estructura{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 78px)}aside{padding:30px 18px;border-right:1px solid var(--borde);background:#f0f2ea}aside button{display:flex;justify-content:space-between;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:12px;color:#506359;margin:4px 0}aside button.activo{background:#dce8dc;color:#25533f;font-weight:650}.grupo{font-size:.69rem;letter-spacing:1.5px;color:#748678;font-weight:700;margin:0 0 14px}.numero{background:#e0e7dc;border-radius:9px;padding:0 6px}.contenido{padding:34px clamp(20px,4vw,58px);max-width:1460px;width:100%;margin:auto}.cabecera{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:24px}.anio{width:105px;margin:0}.anio input{padding:7px}.tarjeta,.estadisticas article{border:1px solid var(--borde);background:var(--blanco);border-radius:14px;padding:21px;margin-bottom:16px}.estadisticas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.estadisticas article{display:grid;gap:10px}.estadisticas span{color:var(--suave)}.estadisticas strong{font:400 40px Georgia,serif;color:var(--verde)}.rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:12px 0 22px}.empleado{margin:0}.fila{display:flex;align-items:center;gap:14px}.crece{flex:1;min-width:0}.fila p{font-size:.88rem}.avatar{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font-size:.8rem;font-weight:700;flex-shrink:0}.saldo{font:400 30px Georgia,serif;text-align:right;white-space:nowrap;color:var(--verde)}.saldo small{font:400 .76rem "Segoe UI",sans-serif}.grande{font-size:52px}progress{width:100%;height:7px;accent-color:var(--verde);margin:14px 0 6px}.primario,.secundario,.peligro,.filtros button{display:inline-flex;justify-content:center;align-items:center;gap:6px;padding:10px 15px;border-radius:9px;font-weight:600;border:1px solid transparent;font-size:.86rem;white-space:normal}.primario{background:var(--verde);color:white}.primario:hover{background:#204c3c}.secundario,.filtros button{background:transparent;border-color:#d1d8cd;color:#335b48}.secundario:hover,.filtros button[aria-pressed=true]{background:#e5eee3}.peligro{background:#a94b47;color:white}.ancho{width:100%}.campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}label{display:grid;gap:7px;font-size:.8rem;font-weight:600;color:#5a6e60;margin:14px 0}input,select,textarea{width:100%;background:#fcfdf8;border:1px solid #d6dbcf;border-radius:8px;padding:11px;color:#263d32;min-width:0}input:focus,select:focus,textarea:focus{outline:2px solid #80a891;outline-offset:1px}textarea{resize:vertical;min-height:68px}.check{display:flex;align-items:center}.check input{width:auto}.acciones,.filtros{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.estado{display:inline-block;background:#edf0e7;border-radius:20px;color:#576854;padding:5px 10px;font-size:.76rem}.estado[data-estado=Pendiente]{background:#fae9c5;color:#885c16}.estado[data-estado=Aprobada]{background:#daebdb;color:#28633b}.estado[data-estado=Rechazada]{background:#f6dddd;color:#963b35}.error,.aviso{padding:12px 15px;border-radius:9px;margin:12px 0;color:#7b302d;background:#f6e2db}.aviso{background:#e4efe0;color:#285539}.suave{font-size:.82rem;color:var(--suave);margin:10px 0}.vacio{padding:20px;border:1px dashed var(--borde);border-radius:12px}.renglon{padding:10px 0;border-bottom:1px solid #eaebe3}.tabla{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:.88rem}th,td{padding:12px 10px;border-bottom:1px solid #eaebe3}th{color:var(--suave);font-size:.73rem}.entrada{min-height:calc(100vh - 78px);display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:8vw;padding:7vw 10vw;max-width:1400px;margin:auto}.bienvenida h1{font-size:clamp(2.5rem,5vw,4.5rem);margin:16px 0}.bienvenida p{max-width:430px;font-size:1.16rem}.hoja{font-size:.75rem;letter-spacing:2px;color:var(--verde);font-weight:700}.acceso{padding:32px}.acceso h2{font-size:1.6rem}.acceso form{margin:20px 0}
 @media(max-width:800px){.barra{padding:0 15px;height:66px}.cuenta span{display:none}.estructura{display:flex;flex-direction:column}aside{display:flex;overflow-x:auto;gap:5px;padding:8px;border-right:0;border-bottom:1px solid var(--borde)}aside .grupo{display:none}aside button{width:auto;white-space:nowrap;font-size:.8rem;padding:10px}.contenido{padding:22px 14px}.cabecera{align-items:flex-start}.estadisticas{gap:5px}.estadisticas article{padding:12px}.estadisticas span{font-size:.75rem}.estadisticas strong{font-size:28px}.tarjeta{padding:15px}.entrada{grid-template-columns:1fr;padding:30px 20px;gap:25px;min-height:auto}.bienvenida h1{font-size:2.8rem}.fila{flex-wrap:wrap}.fila .crece{min-width:100px}.campos{gap:0 8px}.marca{font-size:1.4rem}.marca-icono{width:37px;height:37px;font-size:31px}.acceso{max-width:550px;width:100%}.grupo{font-size:.65rem}}
 
-.contenido.con-almanaque{margin-block:0}
+.contenido.con-almanaque{margin-block:0;max-width:none;padding-inline:clamp(14px,1.5vw,32px)}
 .almanaque.tarjeta{container-type:inline-size;padding:0;overflow:hidden}
 .barra-fechas,.navegar,.modos{display:flex;align-items:center}
 .barra-fechas{flex-wrap:wrap;gap:12px;padding:16px 18px;background:#f0f4ec}
@@ -19,25 +19,63 @@
 .filtros button{padding:7px 12px;font-size:.82rem;overflow-wrap:anywhere}
 .filtros button[aria-pressed=true]{border-color:#80a891}
 .almanaque .suave{margin:0;padding:12px 18px;color:#52685b}
-.calendario{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--borde);gap:1px;border-block:1px solid var(--borde)}
+.calendario{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--borde);gap:1px;border-block:1px solid var(--borde)}
 .dia-semana{background:#edf1e9;color:#415e4f;font-size:.86rem;font-weight:650;text-align:center;padding:11px 0}
-.celda{background:var(--blanco);min-height:108px;padding:5px;overflow-wrap:anywhere}
+.celda{position:relative;display:flex;flex-direction:column;background:var(--blanco);min-height:108px;overflow-wrap:anywhere}
 .finde{background:#f6f7f1}
 .festivo{background:#fff7e9}
 .fuera{background:#f1f2ef;color:#788479}
-.elegida{box-shadow:inset 0 0 0 2px #81ae98}
+.elegida{outline:2px solid #31745c;outline-offset:-2px;z-index:1}
 .hoy{background:#e9f5ec}
-.abrir-semana{display:block;border:0;background:none;padding:0;color:inherit;font-size:.86rem;font-weight:600}
+.abrir-semana{display:block;align-self:flex-start;margin:3px;border:0;background:none;padding:0;color:inherit;font-size:.86rem;font-weight:600}
 .calendario time{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%}
-.abrir-semana:hover time{background:#d4e6d8}
+.abrir-semana::after{content:"";position:absolute;inset:0;z-index:2}
+.abrir-semana:hover time{background:#ffffffb3}
+.abrir-semana:focus-visible::after{outline:2px solid var(--verde);outline-offset:-2px}
 .hoy time,.hoy .abrir-semana:hover time{color:white;background:var(--verde)}
-.festivo-texto{color:#865525;margin:4px 3px}
-.evento{padding:6px 7px;border-radius:5px;border-left:3px solid #4e806a;font-size:.82rem;line-height:1.4;margin:5px 0 0}
-.semanal .celda{min-height:270px;padding-bottom:12px}
-.semanal .dia-semana{margin:-5px -5px 10px;padding:8px 0}
+.festivo-texto{color:#78480f;background:#fff1d4;padding:3px 5px;margin:0;font-size:.76rem}
+.evento,.resumen-vacacion .avatar,.calendario:not(.semanal) .celda:has(.evento){
+  background-color:hsl(var(--tono) 76% 84%);
+  color:#20322d;
+}
+.jornada{display:grid;flex:1;grid-auto-rows:1fr}
+.evento{min-width:0;padding:5px 8px 9px;font-size:.84rem;line-height:1.38}
+.evento + .evento{border-top:1px solid #ffffffd9}
+.semanal{
+  grid-template-columns:58px repeat(7,minmax(auto,1fr));
+  grid-template-rows:auto minmax(420px,auto);
+  overflow-x:auto;
+  padding-bottom:10px;
+}
+.semanal .celda,.eje{display:grid;grid-row:1 / 3;grid-template-rows:subgrid;min-width:max(72px,calc(var(--personas,0) * 85px))}
+.semanal .dia-semana{padding:7px 0}
 .semanal .elegida .dia-semana,.semanal .hoy .dia-semana{background:#d6eadc}
-.semanal .evento{font-size:.9rem;padding:10px 8px}
-.cantidad,.ayuda-movil{display:none}
+.semanal .jornada{grid-auto-flow:column;grid-auto-columns:1fr;position:relative}
+.semanal .jornada::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(to bottom,transparent calc(100% - 1px),#24433224 0) 0 0 / 100% 10%;
+}
+.semanal .evento{padding:10px 3px;font-size:.78rem;border-top:4px solid hsl(var(--tono) 50% 48%)}
+.semanal .evento + .evento{border-left:2px solid var(--blanco)}
+.datos-evento{position:relative;z-index:1}
+.semanal .datos-evento{background:hsl(var(--tono) 76% 84%)}
+.semanal .evento{container-type:inline-size}
+@container (min-width:104px){
+  .semanal .datos-evento{font-size:.88rem}
+}
+.semanal .dia-semana .festivo-texto{margin-top:5px}
+.calendario:not(.semanal) .celda:has(.evento) .abrir-semana{position:absolute;inset:0;align-self:stretch;margin:0;display:flex;padding:3px;z-index:2}
+.calendario:not(.semanal) .evento:first-child{padding-top:32px}
+.calendario:not(.semanal) .evento:not(:first-child){display:flex;align-items:center}
+.calendario:not(.semanal) .celda:has(.evento) .festivo-texto{margin-left:34px;min-height:32px;display:grid;align-items:center}
+.calendario:not(.semanal) .festivo .evento:first-child{padding-top:6px}
+.semanal .eje{position:sticky;left:0;z-index:3;background:#f5f7f1;min-width:0}
+.eje .dia-semana{display:grid;place-items:center}
+.horas{position:relative;font-size:.76rem;font-variant-numeric:tabular-nums;color:#52685b}
+.horas span{position:absolute;inset-inline:0;text-align:center;transform:translateY(-50%)}
+.horas span:first-child{transform:none}
+.horas span:last-child{background:#f5f7f1}
+.cantidad{display:none}
 .resumen-vacacion{overflow-wrap:anywhere}
 @container (max-width:740px){
   .barra-fechas{padding:12px;gap:10px}
@@ -47,17 +85,19 @@
   .modos button{padding:9px 10px}
   .almanaque .filtros{padding:10px;gap:6px}
   .filtros button{padding:7px 9px}
-  .calendario.semanal{grid-template-columns:1fr}
-  .semanal .celda{min-height:54px;padding:8px 12px;display:grid;grid-template-columns:80px 1fr;gap:5px;align-content:center}
-  .semanal .dia-semana{grid-column:1;grid-row:1;margin:0;padding:4px 0;background:transparent;border-radius:6px}
-  .semanal .evento,.semanal .festivo-texto{grid-column:2;margin:0;align-self:center}
+  .semanal{grid-template-columns:48px repeat(7,minmax(auto,1fr));grid-template-rows:auto minmax(350px,auto)}
+  .semanal .celda{min-width:max(114px,calc(var(--personas) * 110px))}
+  .semanal .evento{font-size:.87rem;padding-inline:7px}
 }
 @container (max-width:660px){
-  .calendario:not(.semanal) .celda{min-height:60px;padding:0}
-  .calendario:not(.semanal) :is(.evento,.festivo-texto){display:none}
-  .abrir-semana{width:100%;height:100%;display:flex;align-items:center;flex-direction:column;gap:3px;padding:4px 0}
-  .cantidad{display:block;padding:2px 7px;font-size:.75rem;border-radius:7px;background:#d4e9da;color:#164833}
-  .ayuda-movil{display:inline}
+  .calendario:not(.semanal) .celda{min-height:60px}
+  .calendario:not(.semanal) .celda:has(.evento) .festivo-texto,
+  .calendario:not(.semanal) :is(.datos-evento,.festivo-texto){display:none}
+  .calendario:not(.semanal) .jornada{position:absolute;inset:0;grid-auto-flow:column;grid-auto-columns:1fr}
+  .calendario:not(.semanal) .celda .evento:first-child,
+  .calendario:not(.semanal) .evento{padding:0;border:0}
+  .abrir-semana{width:100%;height:100%;margin:0;display:flex;align-items:center;flex-direction:column;gap:2px;padding:4px 0;z-index:1}
+  .cantidad{display:block;font-size:.75rem;background:#ffffffac;border-radius:8px;padding:1px 6px}
 }
 @container (max-width:380px){
   .barra-fechas{gap:8px;padding:9px}

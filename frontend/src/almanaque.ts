@@ -13,6 +13,24 @@ export interface Festivo { id: string; fecha: string; nombre: string; municipio?
 export interface Almanaque { vacaciones: Vacacion[]; festivos: Festivo[]; }
 export type Vista = 'semana' | 'mes';
 
+// El color parte del identificador. Separamos tonos cercanos antes de filtrar por sede o fecha.
+export function tonosPorPersona(vacaciones: Vacacion[]) {
+  const ids = [...new Set(vacaciones.map(v => v.idEmpleado))].sort();
+  const tonos = new Map<string, number>();
+  const separacion = Math.min(32, 175 / ids.length);
+  for (const id of ids) {
+    const base = Array.from(id).reduce((h,c) => (h * 127 + c.charCodeAt(0)) >>> 0, 0) % 360;
+    let tono = base;
+    const anteriores = [...tonos.values()];
+    for (let i = 1; i <= ids.length * 2; i++) {
+      if (anteriores.every(t => Math.min(Math.abs(t - tono), 360 - Math.abs(t - tono)) >= separacion)) break;
+      tono = (base + i * 137.508) % 360;
+    }
+    tonos.set(id, tono);
+  }
+  return tonos;
+}
+
 export const fecha = (d: Date) => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 export const fechaLocal = (d: string) => new Date(d+'T12:00:00');
 

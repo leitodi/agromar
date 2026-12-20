@@ -1,10 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, afterRenderEffect, viewChild, ElementRef } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, provideHttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { fecha, fechaLocal, moverFecha, periodo, type Almanaque, type Festivo, type Vista } from './almanaque';
+import { fecha, fechaLocal, moverFecha, periodo, tonosPorPersona, type Almanaque, type Festivo, type Vista } from './almanaque';
 
 type Estado = 'Pendiente' | 'Aprobada' | 'Rechazada' | 'Anulada';
 interface Saldo { asignados: number; disfrutados: number; aprobadosFuturos: number; pendientes: number; disponibles: number; }
@@ -34,6 +34,8 @@ class App {
   anio = signal(Number(new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Madrid',year:'numeric'})));
   fechaElegida = signal(fecha(new Date()));
   modo = signal<Vista>('mes');
+  horas = Array.from({length:11}, (_,i) => String(8 + i).padStart(2,'0') + ':00');
+  grilla = viewChild<ElementRef<HTMLElement>>('grilla');
   semana = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
   filtro = signal('');
   correo = '';
@@ -52,6 +54,7 @@ class App {
   personales = computed(() => this.panel()?.solicitudes.filter(s => s.idEmpleado === this.propio()?.id) ?? []);
   pendientes = computed(() => this.panel()?.solicitudes.filter(s => s.estado === 'Pendiente') ?? []);
   rango = computed(() => periodo(this.fechaElegida(), this.modo()));
+  tonos = computed(() => tonosPorPersona(this.panel()?.almanaque.vacaciones ?? []));
   vacaciones = computed(() => (this.panel()?.almanaque.vacaciones ?? [])
     .filter(v => !this.filtro() || v.idSucursal === this.filtro())
     .sort((a,b) => a.nombreEmpleado.localeCompare(b.nombreEmpleado, 'es')));
@@ -68,7 +71,20 @@ class App {
   delPeriodo = computed(() => this.vacaciones()
     .filter(v => v.desde <= this.rango().hasta && v.hasta >= this.rango().desde)
     .sort((a,b) => a.desde.localeCompare(b.desde)));
-  constructor() { void this.iniciar(); }
+  constructor() {
+    void this.iniciar();
+    afterRenderEffect(() => {
+      const grilla = this.grilla()?.nativeElement;
+      if (!grilla) return;
+      const dia = grilla.querySelector<HTMLElement>('[data-fecha="' + this.fechaElegida() + '"]');
+      if (this.modo() === 'semana' && dia && grilla.scrollWidth > grilla.clientWidth) {
+        const eje = grilla.querySelector<HTMLElement>('.eje')?.offsetWidth ?? 0;
+        grilla.scrollLeft = dia.offsetLeft - eje - Math.max(0, (grilla.clientWidth - eje - dia.offsetWidth) / 2);
+      } else {
+        grilla.scrollLeft = 0;
+      }
+    });
+  }
   async iniciar() {
     try {
       const salud=await firstValueFrom(this.http.get<{demostracion:boolean}>('/api/salud'));

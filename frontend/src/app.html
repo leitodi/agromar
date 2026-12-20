@@ -93,36 +93,50 @@
               }
             </div>
           }
-          <div class="calendario" [class.semanal]="semanal">
-            @if(!semanal){
+          <div #grilla class="calendario" [class.semanal]="semanal" aria-label="Jornada de 08:00 a 18:00">
+            @if(semanal){
+              <div class="eje">
+                <div class="dia-semana">Hora</div>
+                <div class="horas">
+                  @for(h of horas;track h){<span [style.top.%]="$index * 10">{{h}}</span>}
+                </div>
+              </div>
+            } @else {
               @for(d of semana;track d){<div class="dia-semana">{{d}}</div>}
             }
             @for(d of dias();track d.f;let i=$index){
               <div class="celda" [class.fuera]="d.fuera" [class.finde]="d.fin" [class.hoy]="d.f===p.hoy"
-                [class.elegida]="d.f===fechaElegida()" [class.festivo]="d.festivos.length" [attr.data-fecha]="d.f">
+                [class.elegida]="d.f===fechaElegida()" [class.festivo]="d.festivos.length" [attr.data-fecha]="d.f"
+                [style.--personas]="d.vacaciones.length" [style.--tono]="tonos().get(d.vacaciones[0]?.idEmpleado)">
                 @if(semanal){
-                  <div class="dia-semana">{{semana[i]}} <time [attr.datetime]="d.f">{{d.n}}</time></div>
+                  <div class="dia-semana">
+                    {{semana[i]}} <time [attr.datetime]="d.f">{{d.n}}</time>
+                    @for(f of d.festivos;track f.id){<small class="festivo-texto">{{f.nombre}}</small>}
+                  </div>
                 } @else {
                   <button class="abrir-semana" (click)="irA(d.f,'semana')" [attr.aria-label]="'Ver semana del '+d.etiqueta+' · '+d.vacaciones.length+' de vacaciones'">
                     <time [attr.datetime]="d.f">{{d.n}}</time>
                     @if(d.vacaciones.length){<span class="cantidad">{{d.vacaciones.length}}</span>}
                   </button>
+                  @for(f of d.festivos;track f.id){<small class="festivo-texto">{{f.nombre}}</small>}
                 }
-                @for(f of d.festivos;track f.id){<small class="festivo-texto">{{f.nombre}}</small>}
-                @for(v of d.vacaciones;track v.id){
-                  <div class="evento" [style.background]="color(v.idEmpleado)">
-                    <strong>{{v.nombreEmpleado}}</strong> - {{v.departamento || 'Sin área'}} - {{v.sucursal}}
-                  </div>
-                }
+                <div class="jornada">
+                  @for(v of d.vacaciones;track v.id){
+                    <div class="evento" [style.--tono]="tonos().get(v.idEmpleado)"
+                      [title]="v.nombreEmpleado+' - '+(v.departamento || 'Sin área')+' - '+v.sucursal+' · 08:00 – 18:00'">
+                      <span class="datos-evento"><strong>{{v.nombreEmpleado}}</strong> - {{v.departamento || 'Sin área'}} - {{v.sucursal}}</span>
+                    </div>
+                  }
+                </div>
               </div>
             }
           </div>
-          <p class="suave">@if(!semanal){<span class="ayuda-movil">El número en verde indica cuántas personas están de vacaciones. </span>Selecciona un día para ver su semana. }Solo los días hábiles descuentan saldo.</p>
+          <p class="suave"><strong>Jornada de 08:00 a 18:00.</strong> Cada color representa a una persona. @if(!semanal){Selecciona un día para ver su semana. }Solo los días hábiles descuentan saldo.</p>
         </section>
         <h2>Vacaciones aprobadas {{semanal?'esta semana':'este mes'}}</h2>
         @for(v of delPeriodo();track v.id){
           <article class="tarjeta fila resumen-vacacion">
-            <span class="avatar" [style.background]="color(v.idEmpleado)">{{iniciales(v.nombreEmpleado)}}</span>
+            <span class="avatar" [style.--tono]="tonos().get(v.idEmpleado)">{{iniciales(v.nombreEmpleado)}}</span>
             <div class="crece">
               <strong>{{v.nombreEmpleado}}</strong> - {{v.departamento || 'Sin área'}} - {{v.sucursal}}
               <p>{{v.desde|date:'dd/MM/yyyy'}} – {{v.hasta|date:'dd/MM/yyyy'}} · {{v.diasHabiles}} días hábiles</p>

@@ -27,12 +27,14 @@ class App {
   cargando = signal(true);
   demostracion = signal(false);
   ejemplosDisponibles = signal(false);
-  ejemplo = signal<{ fecha: string; modo: Vista } | null>(null);
+  private readonly semanaEjemplo = {fecha: ejemploPalma[0].desde, modo: 'semana'} as const;
+  private ejemploSeleccionado = signal<{ fecha: string; modo: Vista } | null>(null);
   error = signal('');
   aviso = signal('');
   previa = signal<Previa | null>(null);
   ocupada = signal(false);
   vista = signal('inicio');
+  ejemplo = computed(() => this.vista() === 'almanaque' ? this.ejemploSeleccionado() : null);
   anio = signal(Number(new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Madrid',year:'numeric'})));
   fechaElegida = signal(fecha(new Date()));
   modo = signal<Vista>('mes');
@@ -107,7 +109,7 @@ class App {
       if(a!==this.anio()) {this.anio.set(a); p=await firstValueFrom(this.http.get<Panel>('/api/panel',{params:{anio:a}}));}
       const primera = p.almanaque.vacaciones.map(v => v.desde).filter(f => f.startsWith(String(a))).sort()[0];
       this.fechaElegida.set(a === Number(p.hoy.slice(0,4)) ? p.hoy : primera ?? a + '-01-01');
-      this.ejemplo.set(null);
+      this.ejemploSeleccionado.set(this.ejemplosDisponibles() && p.identidad.rol === 'RRHH' ? this.semanaEjemplo : null);
       this.modo.set('mes');
       this.filtro.set('');
       this.vista.set(p.identidad.rol==='RRHH'?'inicio':'mi-vista');
@@ -140,7 +142,7 @@ class App {
   fechaHora(utc:string|undefined) {
     return utc ? new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',dateStyle:'short',timeStyle:'short'}).format(new Date(utc)) : '';
   }
-  ver(v:string) {this.ejemplo.set(null);this.vista.set(v);this.error.set('');this.aviso.set('');}
+  ver(v:string) {this.vista.set(v);this.error.set('');this.aviso.set('');}
   nombre(id:string) {const e=this.panel()?.empleados.find(x=>x.id===id);return e?e.nombre+' '+e.apellido:id;}
   nombreSede(id:string) { return this.panel()?.sucursales.find(s=>s.id===id)?.nombre ?? ''; }
   iniciales(nombre:string) { return nombre.split(' ').slice(0,2).map(n=>n[0]).join('').toUpperCase(); }
@@ -150,7 +152,7 @@ class App {
       void this.irA(moverFecha(this.fechaElegida(), 'mes', (a - this.anio()) * 12));
   }
   alternarEjemplo() {
-    this.ejemplo.set(this.ejemplo() ? null : {fecha: ejemploPalma[0].desde, modo: 'semana'});
+    this.ejemploSeleccionado.set(this.ejemplo() ? null : this.semanaEjemplo);
   }
   mover(pasos: number) {
     return this.irA(moverFecha(this.fechaVisible(), this.modoVisible(), pasos));
@@ -158,7 +160,7 @@ class App {
   async irA(iso: string, modo = this.modoVisible()) {
     if (!iso || this.ocupada() || iso < '2000-01-01' || iso > '2100-12-31') return;
     if (this.ejemplo()) {
-      this.ejemplo.set({fecha: iso, modo});
+      this.ejemploSeleccionado.set({fecha: iso, modo});
       return;
     }
     const anio = Number(iso.slice(0,4));

@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, provideHttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { fecha, fechaLocal, moverFecha, periodo, tonosPorPersona, type Almanaque, type Festivo, type Vista } from './almanaque';
+import { ejemploPalma, fecha, fechaLocal, moverFecha, periodo, tonosPorPersona, type Almanaque, type Festivo, type Vista } from './almanaque';
 
 type Estado = 'Pendiente' | 'Aprobada' | 'Rechazada' | 'Anulada';
 interface Saldo { asignados: number; disfrutados: number; aprobadosFuturos: number; pendientes: number; disponibles: number; }
@@ -26,6 +26,8 @@ class App {
   panel = signal<Panel | null>(null);
   cargando = signal(true);
   demostracion = signal(false);
+  ejemplosDisponibles = signal(false);
+  ejemplo = signal<{ fecha: string; modo: Vista } | null>(null);
   error = signal('');
   aviso = signal('');
   previa = signal<Previa | null>(null);
@@ -53,14 +55,17 @@ class App {
   propio = computed(() => this.panel()?.empleados.find(e => e.id === this.panel()?.identidad.idEmpleado));
   personales = computed(() => this.panel()?.solicitudes.filter(s => s.idEmpleado === this.propio()?.id) ?? []);
   pendientes = computed(() => this.panel()?.solicitudes.filter(s => s.estado === 'Pendiente') ?? []);
-  rango = computed(() => periodo(this.fechaElegida(), this.modo()));
-  tonos = computed(() => tonosPorPersona(this.panel()?.almanaque.vacaciones ?? []));
-  vacaciones = computed(() => (this.panel()?.almanaque.vacaciones ?? [])
-    .filter(v => !this.filtro() || v.idSucursal === this.filtro())
+  fechaVisible = computed(() => this.ejemplo()?.fecha ?? this.fechaElegida());
+  modoVisible = computed(() => this.ejemplo()?.modo ?? this.modo());
+  rango = computed(() => periodo(this.fechaVisible(), this.modoVisible()));
+  reservas = computed(() => this.ejemplo() ? ejemploPalma : this.panel()?.almanaque.vacaciones ?? []);
+  tonos = computed(() => tonosPorPersona(this.reservas()));
+  vacaciones = computed(() => this.reservas()
+    .filter(v => this.ejemplo() || !this.filtro() || v.idSucursal === this.filtro())
     .sort((a,b) => a.nombreEmpleado.localeCompare(b.nombreEmpleado, 'es')));
   dias = computed(() => {
     const sede = this.panel()?.sucursales.find(s => s.id === this.filtro());
-    const festivos = (this.panel()?.almanaque.festivos ?? [])
+    const festivos = this.ejemplo() ? [] : (this.panel()?.almanaque.festivos ?? [])
       .filter(x => !x.municipio || !sede || x.municipio === sede.municipio);
     return this.rango().dias.map(d => ({
       ...d,
@@ -76,8 +81,8 @@ class App {
     afterRenderEffect(() => {
       const grilla = this.grilla()?.nativeElement;
       if (!grilla) return;
-      const dia = grilla.querySelector<HTMLElement>('[data-fecha="' + this.fechaElegida() + '"]');
-      if (this.modo() === 'semana' && dia && grilla.scrollWidth > grilla.clientWidth) {
+      const dia = grilla.querySelector<HTMLElement>('[data-fecha="' + this.fechaVisible() + '"]');
+      if (this.modoVisible() === 'semana' && dia && grilla.scrollWidth > grilla.clientWidth) {
         const eje = grilla.querySelector<HTMLElement>('.eje')?.offsetWidth ?? 0;
         grilla.scrollLeft = dia.offsetLeft - eje - Math.max(0, (grilla.clientWidth - eje - dia.offsetWidth) / 2);
       } else {
@@ -87,7 +92,8 @@ class App {
   }
   async iniciar() {
     try {
-      const salud=await firstValueFrom(this.http.get<{demostracion:boolean}>('/api/salud'));
+      const salud=await firstValueFrom(this.http.get<{demostracion:boolean; ejemplos:boolean}>('/api/salud'));
+      this.ejemplosDisponibles.set(salud.ejemplos === true);
       this.demostracion.set(salud.demostracion===true && ['localhost','127.0.0.1','[::1]'].includes(location.hostname));
       await this.csrf(); await this.cargar(true);
     } catch (e: any) { if(e.status!==401) this.fallo(e); }
@@ -101,6 +107,7 @@ class App {
       if(a!==this.anio()) {this.anio.set(a); p=await firstValueFrom(this.http.get<Panel>('/api/panel',{params:{anio:a}}));}
       const primera = p.almanaque.vacaciones.map(v => v.desde).filter(f => f.startsWith(String(a))).sort()[0];
       this.fechaElegida.set(a === Number(p.hoy.slice(0,4)) ? p.hoy : primera ?? a + '-01-01');
+      this.ejemplo.set(null);
       this.modo.set('mes');
       this.filtro.set('');
       this.vista.set(p.identidad.rol==='RRHH'?'inicio':'mi-vista');
@@ -133,7 +140,7 @@ class App {
   fechaHora(utc:string|undefined) {
     return utc ? new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',dateStyle:'short',timeStyle:'short'}).format(new Date(utc)) : '';
   }
-  ver(v:string) {this.vista.set(v);this.error.set('');this.aviso.set('');}
+  ver(v:string) {this.ejemplo.set(null);this.vista.set(v);this.error.set('');this.aviso.set('');}
   nombre(id:string) {const e=this.panel()?.empleados.find(x=>x.id===id);return e?e.nombre+' '+e.apellido:id;}
   nombreSede(id:string) { return this.panel()?.sucursales.find(s=>s.id===id)?.nombre ?? ''; }
   iniciales(nombre:string) { return nombre.split(' ').slice(0,2).map(n=>n[0]).join('').toUpperCase(); }
@@ -142,11 +149,18 @@ class App {
     if (Number.isInteger(a) && a >= 2000 && a <= 2100)
       void this.irA(moverFecha(this.fechaElegida(), 'mes', (a - this.anio()) * 12));
   }
-  mover(pasos: number) {
-    return this.irA(moverFecha(this.fechaElegida(), this.modo(), pasos));
+  alternarEjemplo() {
+    this.ejemplo.set(this.ejemplo() ? null : {fecha: ejemploPalma[0].desde, modo: 'semana'});
   }
-  async irA(iso: string, modo = this.modo()) {
+  mover(pasos: number) {
+    return this.irA(moverFecha(this.fechaVisible(), this.modoVisible(), pasos));
+  }
+  async irA(iso: string, modo = this.modoVisible()) {
     if (!iso || this.ocupada() || iso < '2000-01-01' || iso > '2100-12-31') return;
+    if (this.ejemplo()) {
+      this.ejemplo.set({fecha: iso, modo});
+      return;
+    }
     const anio = Number(iso.slice(0,4));
     if (anio !== this.anio()) {
       await this.operar(async () => {

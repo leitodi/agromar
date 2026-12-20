@@ -13,6 +13,17 @@ export interface Festivo { id: string; fecha: string; nombre: string; municipio?
 export interface Almanaque { vacaciones: Vacacion[]; festivos: Festivo[]; }
 export type Vista = 'semana' | 'mes';
 
+export const ejemploPalma: Vacacion[] = [
+  {
+    id: 'ejemplo-ana', idEmpleado: 'ana', nombreEmpleado: 'Ana Vidal', departamento: 'Administración',
+    idSucursal: 'palma', sucursal: 'Palma', desde: '2027-03-10', hasta: '2027-03-14', diasHabiles: 3
+  },
+  {
+    id: 'ejemplo-diego', idEmpleado: 'diego-torres', nombreEmpleado: 'Diego Torres', departamento: 'Comercial',
+    idSucursal: 'palma', sucursal: 'Palma', desde: '2027-03-08', hasta: '2027-03-11', diasHabiles: 4
+  }
+];
+
 // El color parte del identificador. Separamos tonos cercanos antes de filtrar por sede o fecha.
 export function tonosPorPersona(vacaciones: Vacacion[]) {
   const ids = [...new Set(vacaciones.map(v => v.idEmpleado))].sort();

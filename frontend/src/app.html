@@ -46,6 +46,9 @@
     </aside>
     <main class="contenido" [class.con-almanaque]="vista()==='almanaque'">
       <div class="cabecera"><div><p class="grupo">VACACIONES · AGROMAR</p><h1>{{ {'inicio':'Resumen de vacaciones','mi-vista':'Mis vacaciones','almanaque':'Almanaque','solicitudes':'Solicitudes','empleados':'Empleados','reglas':'Sucursales y reglas','festivos':'Calendario laboral','auditoria':'Auditoría','clave':'Mi contraseña'}[vista()] }}</h1></div>
+        @if(vista()==='almanaque' && ejemplosDisponibles()){
+          <button class="secundario" (click)="alternarEjemplo()" [disabled]="ocupada()">{{ejemplo()?'Salir del ejemplo':'Ver ejemplo'}}</button>
+        }
         @if(vista()!=='clave' && vista()!=='almanaque'){<label class="anio">Año <input type="number" min="2000" max="2100" [ngModel]="anio()" (ngModelChange)="cambiarAnio($event)"></label>}
       </div>
       @if(error()){<p class="error" role="alert">{{error()}}</p>} @if(aviso()){<p class="aviso" role="status">{{aviso()}}</p>}
@@ -69,8 +72,8 @@
         @for(s of personales();track s.id){<section class="tarjeta fila"><div class="crece"><strong>{{s.desde|date:'dd/MM/yyyy':'UTC'}} – {{s.hasta|date:'dd/MM/yyyy':'UTC'}}</strong><p>{{s.diasHabiles.length}} días hábiles · <span class="estado" [attr.data-estado]="s.estado">{{s.estado}}</span></p>@if(s.motivo){<p>{{s.motivo}}</p>}@if(s.estado==='Aprobada'){<div class="acciones"><a class="secundario" [href]="google(s)" target="_blank" rel="noopener">Google Calendar</a><a class="secundario" [href]="'/api/solicitudes/'+s.id+'/calendario.ics'">Descargar .ics</a></div>}</div>@if(s.estado==='Pendiente'){<button class="secundario" (click)="decidir(s,'Anulada')">Anular</button>}</section>}@empty{<p class="vacio">Aún no tienes solicitudes.</p>}
       }
       @if(vista()==='almanaque'){
-        @let semanal = modo()==='semana';
-        <section class="tarjeta almanaque" aria-label="Vacaciones aprobadas" [attr.aria-busy]="ocupada()">
+        @let semanal = modoVisible()==='semana';
+        <section class="tarjeta almanaque" [attr.aria-label]="ejemplo()?'Ejemplo de vacaciones':'Vacaciones aprobadas'" [attr.aria-busy]="ocupada()">
           <div class="barra-fechas">
             <div class="navegar">
               <button class="secundario" [disabled]="ocupada()" (click)="irA(p.hoy)">Hoy</button>
@@ -79,13 +82,21 @@
             </div>
             <h2 aria-live="polite">{{rango().titulo}}</h2>
             <input type="date" aria-label="Ir a fecha" min="2000-01-01" max="2100-12-31" [disabled]="ocupada()"
-              [value]="fechaElegida()" (change)="irA($event.target.value)">
+              [value]="fechaVisible()" (change)="irA($event.target.value)">
             <div class="modos" role="group" aria-label="Vista del almanaque">
-              <button [attr.aria-pressed]="semanal" (click)="modo.set('semana')">Semana</button>
-              <button [attr.aria-pressed]="!semanal" (click)="modo.set('mes')">Mes</button>
+              <button [attr.aria-pressed]="semanal" (click)="irA(fechaVisible(),'semana')">Semana</button>
+              <button [attr.aria-pressed]="!semanal" (click)="irA(fechaVisible(),'mes')">Mes</button>
             </div>
           </div>
-          @if(p.sucursales.length > 1){
+          @if(ejemplo()){
+            <div class="ejemplo-palma" role="status">
+              <strong>Ejemplo · Palma</strong>
+              @for(v of reservas();track v.id){
+                <span [style.--tono]="tonos().get(v.idEmpleado)">{{v.nombreEmpleado}} · {{v.departamento}} · {{v.desde|date:'dd/MM'}} – {{v.hasta|date:'dd/MM'}}</span>
+              }
+              <button (click)="irA('2027-03-10','semana')">Ver coincidencia del 10 y 11 de marzo</button>
+            </div>
+          } @else if(p.sucursales.length > 1){
             <div class="filtros" role="group" aria-label="Filtrar por sucursal">
               <button [attr.aria-pressed]="!filtro()" (click)="filtro.set('')">Todas las sucursales</button>
               @for(s of p.sucursales;track s.id){
@@ -106,7 +117,7 @@
             }
             @for(d of dias();track d.f;let i=$index){
               <div class="celda" [class.fuera]="d.fuera" [class.finde]="d.fin" [class.hoy]="d.f===p.hoy"
-                [class.elegida]="d.f===fechaElegida()" [class.festivo]="d.festivos.length" [attr.data-fecha]="d.f"
+                [class.elegida]="d.f===fechaVisible()" [class.festivo]="d.festivos.length" [attr.data-fecha]="d.f"
                 [style.--personas]="d.vacaciones.length" [style.--tono]="tonos().get(d.vacaciones[0]?.idEmpleado)">
                 @if(semanal){
                   <div class="dia-semana">
@@ -133,7 +144,7 @@
           </div>
           <p class="suave"><strong>Jornada de 08:00 a 18:00.</strong> Cada color representa a una persona. @if(!semanal){Selecciona un día para ver su semana. }Solo los días hábiles descuentan saldo.</p>
         </section>
-        <h2>Vacaciones aprobadas {{semanal?'esta semana':'este mes'}}</h2>
+        <h2>{{ejemplo()?'Vacaciones de ejemplo':'Vacaciones aprobadas'}} {{semanal?'esta semana':'este mes'}}</h2>
         @for(v of delPeriodo();track v.id){
           <article class="tarjeta fila resumen-vacacion">
             <span class="avatar" [style.--tono]="tonos().get(v.idEmpleado)">{{iniciales(v.nombreEmpleado)}}</span>
@@ -142,7 +153,7 @@
               <p>{{v.desde|date:'dd/MM/yyyy'}} – {{v.hasta|date:'dd/MM/yyyy'}} · {{v.diasHabiles}} días hábiles</p>
             </div>
           </article>
-        }@empty{<p class="vacio">No hay vacaciones aprobadas {{semanal?'esta semana':'este mes'}}.</p>}
+        }@empty{<p class="vacio">No hay vacaciones {{ejemplo()?'de ejemplo':'aprobadas'}} {{semanal?'esta semana':'este mes'}}.</p>}
       }
       @if(admin() && vista()==='solicitudes'){
         @for(s of p.solicitudes;track s.id){<article class="tarjeta"><div class="fila"><div class="crece"><h2>{{s.nombreEmpleado}}</h2><p>{{nombreSede(s.idSucursal)}} · {{s.desde|date:'dd/MM/yyyy':'UTC'}} – {{s.hasta|date:'dd/MM/yyyy':'UTC'}} · {{s.diasHabiles.length}} días hábiles</p></div><span class="estado" [attr.data-estado]="s.estado">{{s.estado}}</span></div>@if(s.nota){<p>{{s.nota}}</p>}@if(s.decididaPor){<p class="suave">Resuelta por {{s.decididaPor}} · {{fechaHora(s.decididaUtc)}} {{s.motivo}}</p>}@if(s.estado==='Pendiente'){<div class="acciones"><button class="primario" (click)="decidir(s,'Aprobada')">Aprobar</button><button class="secundario" (click)="seleccion.set(s.id);motivo=''">Rechazar</button></div>@if(seleccion()===s.id){<label>Motivo<input [(ngModel)]="motivo"></label><button class="peligro" (click)="decidir(s,'Rechazada')">Confirmar rechazo</button>}}@if(s.estado==='Aprobada'&&s.desde>=p.hoy){<button class="secundario" (click)="decidir(s,'Anulada')">Anular aprobación</button>}</article>}@empty{<p class="vacio">No hay solicitudes en este año.</p>}

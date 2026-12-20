@@ -96,7 +96,7 @@ app.Use(async (c, siguiente) =>
 });
 
 var api = app.MapGroup("/api");
-api.MapGet("/salud", () => Results.Ok(new { estado="disponible", demostracion=accesoRapido }));
+api.MapGet("/salud", () => Results.Ok(new { estado="disponible", demostracion=accesoRapido, ejemplos=demostracion }));
 api.MapGet("/sesion/csrf", (HttpContext c, IAntiforgery a) =>
 {
     var token=a.GetAndStoreTokens(c);

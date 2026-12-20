@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { moverFecha, periodo, tonosPorPersona } from './src/almanaque.ts';
+import { ejemploPalma, moverFecha, periodo, tonosPorPersona } from './src/almanaque.ts';
 
 test('La semana de Año Nuevo va de lunes a domingo', () => {
   const semana = periodo('2027-01-01', 'semana');
@@ -38,4 +38,16 @@ test('Se asigna un color por persona independientemente del orden de las vacacio
 test('Dos identificadores con el mismo tono de partida se distinguen en el almanaque', () => {
   const tonos = tonosPorPersona([{ idEmpleado: 'empleado-40' }, { idEmpleado: 'empleado-107' }]);
   assert.notEqual(tonos.get('empleado-40'), tonos.get('empleado-107'));
+});
+
+test('En Palma solo coinciden Administración y Comercial el 10 y 11 de marzo', () => {
+  const semana = periodo('2027-03-10', 'semana');
+  const areas = semana.dias.map(({f}) => ejemploPalma
+    .filter(v => v.desde <= f && f <= v.hasta)
+    .map(v => v.departamento));
+  assert.deepEqual(areas, [
+    ['Comercial'], ['Comercial'], ['Administración', 'Comercial'], ['Administración', 'Comercial'],
+    ['Administración'], ['Administración'], ['Administración']
+  ]);
+  assert.equal(new Set(tonosPorPersona(ejemploPalma).values()).size, 2);
 });

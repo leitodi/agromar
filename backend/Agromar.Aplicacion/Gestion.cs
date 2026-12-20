@@ -30,13 +30,27 @@ public sealed class Gestion(IRepositorioEmpresa repositorio, ICuentasSeguras seg
         var empleados = empresa.Empleados.Where(x => admin || x.Id == cuenta.IdEmpleado)
             .Select(x => new VistaEmpleado(x.Id, x.Nombre, x.Apellido, seguridad.Descifrar(x.DocumentoProtegido),
                 x.Correo, x.IdSucursal, x.Departamento, x.Activo, ReglasVacaciones.CalcularSaldo(empresa, x.Id, anio, Hoy))).ToArray();
-        var solicitudes = empresa.Solicitudes.Where(x => x.Desde.Year <= anio && x.Hasta.Year >= anio)
+        // Completar las semanas que cruzan el cambio de año sin ampliar el historial anual.
+        var desde = new DateOnly(anio, 1, 1).AddDays(-6);
+        var hasta = new DateOnly(anio, 12, 31).AddDays(6);
+        var visibles = empresa.Solicitudes.Where(x => x.Desde <= hasta && x.Hasta >= desde)
             .Where(x => admin || x.IdEmpleado == cuenta.IdEmpleado || x.IdSucursal == empleado?.IdSucursal && x.Estado == EstadoSolicitud.Aprobada)
-            .OrderByDescending(x => x.Desde)
+            .OrderByDescending(x => x.Desde).ToArray();
+        var solicitudes = visibles.Where(x => x.Desde.Year <= anio && x.Hasta.Year >= anio)
             .Select(x => Visible(empresa, x, admin || x.IdEmpleado == cuenta.IdEmpleado)).ToArray();
+        var festivos = empresa.Festivos.Where(x => x.Fecha >= desde && x.Fecha <= hasta &&
+            (admin || x.Municipio is null || x.Municipio == sucursales.FirstOrDefault()?.Municipio)).ToArray();
+        var personas = empresa.Empleados.ToDictionary(x => x.Id);
+        var sedes = empresa.Sucursales.ToDictionary(x => x.Id);
+        var vacaciones = visibles.Where(x => x.Estado == EstadoSolicitud.Aprobada).Select(x =>
+        {
+            var persona = personas[x.IdEmpleado];
+            return new VacacionAlmanaque(x.Id, persona.Id, persona.NombreCompleto, persona.Departamento,
+                x.IdSucursal, sedes[x.IdSucursal].Nombre, x.Desde, x.Hasta, x.DiasHabiles.Length);
+        }).ToArray();
         return new(IdentidadDe(cuenta), anio, Hoy, empleados, sucursales, solicitudes, admin ? empresa.Incompatibilidades.ToArray() : [],
-            empresa.Festivos.Where(x => x.Fecha.Year == anio && (admin || x.Municipio is null || x.Municipio == sucursales.FirstOrDefault()?.Municipio)).ToArray(),
-            empresa.CalendariosValidados.ToArray(), admin ? empresa.Auditoria.OrderByDescending(x => x.FechaUtc).ToArray() : []);
+            festivos.Where(x => x.Fecha.Year == anio).ToArray(), empresa.CalendariosValidados.ToArray(),
+            admin ? empresa.Auditoria.OrderByDescending(x => x.FechaUtc).ToArray() : [], new(vacaciones, festivos));
     }
 
     public async Task<VistaPrevia> PrevisualizarAsync(string actor, DatosSolicitud datos, CancellationToken ct)

@@ -28,6 +28,10 @@ public sealed record VistaEmpleado(string Id, string Nombre, string Apellido, st
 public sealed record VistaSolicitud(string Id, string IdEmpleado, string NombreEmpleado, string IdSucursal, DateOnly Desde,
     DateOnly Hasta, DateOnly[] DiasHabiles, EstadoSolicitud Estado, string? Nota, DateTime CreadaUtc, string CreadaPor,
     string? DecididaPor, DateTime? DecididaUtc, string? Motivo);
+public sealed record VacacionAlmanaque(string Id, string IdEmpleado, string NombreEmpleado, string Departamento,
+    string IdSucursal, string Sucursal, DateOnly Desde, DateOnly Hasta, int DiasHabiles);
+public sealed record VistaAlmanaque(VacacionAlmanaque[] Vacaciones, Festivo[] Festivos);
 public sealed record VistaPanel(Identidad Identidad, int Anio, DateOnly Hoy, VistaEmpleado[] Empleados, Sucursal[] Sucursales,
-    VistaSolicitud[] Solicitudes, Incompatibilidad[] Reglas, Festivo[] Festivos, int[] Calendarios, EntradaAuditoria[] Auditoria);
+    VistaSolicitud[] Solicitudes, Incompatibilidad[] Reglas, Festivo[] Festivos, int[] Calendarios, EntradaAuditoria[] Auditoria,
+    VistaAlmanaque Almanaque);
 public sealed record VistaPrevia(DateOnly[] DiasHabiles, Dictionary<int, int> DisponiblesDespues);
